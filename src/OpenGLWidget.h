@@ -63,6 +63,11 @@ public:
   void loadBlueConfig( const std::string& blueConfigFilePath ,
                        const std::string& target );
 
+  void loadShallowBlueConfig(const std::string& blueConfigFilePath ,
+                             const std::string& target);
+
+  void loadMorphologies(const std::vector<unsigned int> &circuit);
+
   /** \brief Performs data processing after a successful data loading.
    *
    */
@@ -303,6 +308,8 @@ protected:
   syncopa::TBrainSynapseAttribs _currentSynapseAttrib;
 
   QOpenGLFunctions_4_0_Core* _oglFunctions;
+
+  std::string m_blueConfigFilePath; // on-demand blueconfig path.
 
 };
 

@@ -36,6 +36,7 @@ int main( int argc, char** argv )
   bool fullscreen = false, initWindowSize = false, initWindowMaximized = false,
     updateOnIdle = false, fps = false;
   int initWindowWidth = 0, initWindowHeight = 0;
+  bool loadMosaicBC = false;
 
   std::string blueConfig, target;
 
@@ -51,6 +52,11 @@ int main( int argc, char** argv )
     {
       dumpVersion( );
       return 0;
+    }
+
+    if(std::strcmp(argv[1], "-bch"))
+    {
+      loadMosaicBC = true;
     }
 
     if( std::strcmp( argv[ i ], "-bc") == 0 )
@@ -124,6 +130,11 @@ int main( int argc, char** argv )
 	  mainWindow.show( );
 
   mainWindow.init( );
+
+  if(loadMosaicBC && !blueConfig.empty())
+  {
+    mainWindow.loadHollowBlueConfig(blueConfig);
+  }
 
   if( !blueConfig.empty( ) && !target.empty( ))
     mainWindow.loadData( blueConfig, target );

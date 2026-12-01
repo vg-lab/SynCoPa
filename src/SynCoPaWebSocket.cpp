@@ -9,6 +9,7 @@
 #include <QWebSocket>
 #include <utility>
 #include <sys/socket.h>
+#include <QFile>
 
 SynCoPaWebSocket::SynCoPaWebSocket(uint16_t port, QObject *parent)
     : _server(new QWebSocketServer("SynCoPa", QWebSocketServer::NonSecureMode, parent))
@@ -50,7 +51,13 @@ void SynCoPaWebSocket::sendCommand(const QString &type,
     root.insert("data", data);
 
     QJsonDocument doc(root);
-    QString string(doc.toJson(QJsonDocument::Compact));
+    QString string(doc.toJson(QJsonDocument::Indented));
+    qDebug() << string;
+    QFile file("/home/felix/Downloads/syncopa.json");
+    file.open(QIODevice::WriteOnly | QIODevice::Text);
+    file.write(string.toLocal8Bit());
+    file.close();
+
     sendMessage(string);
 }
 

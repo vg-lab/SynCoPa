@@ -155,6 +155,8 @@ public:
     void
     manageSynapsesSelectionEvent(const std::vector<unsigned int>& selection);
 
+    void manageLoadDataSetEvent(const std::vector<unsigned int>& circuit);
+
     void managePathsSelectionEvent(
         unsigned int preSelection,
         const std::vector<unsigned int>& postSelection);
@@ -164,6 +166,8 @@ public:
     const SynCoPaWebAPI& getWebApi() const;
 
     const std::shared_ptr<SynCoPaWebSocket>& getWebSocket() const;
+
+    void loadHollowBlueConfig(const std::string &blueConfig);
 
 protected slots:
     void openBlueConfigThroughDialog(void);

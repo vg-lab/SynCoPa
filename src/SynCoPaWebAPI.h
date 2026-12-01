@@ -27,6 +27,8 @@ public:
 
     Q_INVOKABLE void pathsModeSelection(const QJsonObject& object);
 
+    Q_INVOKABLE void sceneDefinition(const QJsonObject& object);
+
     void neuronCluster(const QJsonObject& object);
 
     bool isSynchronizedMode();

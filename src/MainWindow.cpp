@@ -159,6 +159,11 @@ MainWindow::~MainWindow( void )
   delete _ui;
 }
 
+void MainWindow::loadHollowBlueConfig(const std::string &blueConfig)
+{
+  _openGLWidget->loadShallowBlueConfig(blueConfig, "Mosaic");
+}
+
 void MainWindow::init( )
 {
   _openGLWidget->createParticleSystem( );
@@ -1228,8 +1233,7 @@ void MainWindow::postsynapticNeuronClicked( )
   otherMeta.synapsesVisibility = syncopa::SynapsesVisibility::HIDDEN;
   otherMeta.pathsVisibility = syncopa::PathsVisibility::HIDDEN;
 
-  _neuronClusterManager->addCluster(
-    NeuronCluster( "Main Group" , selections ));
+  _neuronClusterManager->addCluster(NeuronCluster( "Main Group" , selections ));
 
   _openGLWidget->home( );
 
@@ -1769,7 +1773,8 @@ void MainWindow::onSendSelectionClicked()
   command.insert("synapses", synapses);
 
   QJsonDocument doc(command);
-  // qDebug() << doc.toJson(QJsonDocument::Indented);
+  //qDebug() << doc.toJson(QJsonDocument::Indented);
+  
   _web_socket->sendCommand("synapse_selection", doc.object());
 }
 
@@ -1925,6 +1930,28 @@ void MainWindow::manageSynapsesSelectionEvent(
   }
 
   manageSelectionEvent( selection );
+}
+
+void MainWindow::manageLoadDataSetEvent(const std::vector<unsigned int> &circuit)
+{
+  std::vector<unsigned int> filteredNeurons;
+  const auto dataSet = _openGLWidget->dataset( );
+
+  if(!dataSet) return;
+  std::cout << "Missing ids: ";
+  for(const auto &id: circuit)
+  {
+    if(dataSet->neurons().find(id) == dataSet->neurons().cend()) 
+    {
+      filteredNeurons.emplace_back(id);
+      std::cout << id << " ";
+    }
+    std::cout << (filteredNeurons.empty() ? "None":"") << std::endl;
+  }
+
+  _openGLWidget->loadMorphologies(filteredNeurons);
+
+  manageSelectionEvent(circuit);
 }
 
 void MainWindow::managePathsSelectionEvent(

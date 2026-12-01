@@ -29,6 +29,9 @@
 
 #include "MainWindow.h"
 
+#include <brain/brain.h>
+#include <brion/brion.h>
+
 using namespace syncopa;
 
 unsigned int OpenGLWidget::SAMPLES = 16;
@@ -167,6 +170,53 @@ void ExpandBoundingBox( glm::vec3& minBounds ,
   {
     minBounds[ i ] = std::min( minBounds[ i ] , position[ i ] );
     maxBounds[ i ] = std::max( maxBounds[ i ] , position[ i ] );
+  }
+}
+
+void OpenGLWidget::loadShallowBlueConfig(const std::string &blueConfigFilePath,
+                                         const std::string &target)
+{
+  delete _dataset;
+
+  _dataset = new nsol::DataSet( );
+
+  emit progress( tr( "Loading data hierarchy" ) , 0 );
+  _dataset->loadBlueConfigHierarchy<
+    nsol::NodeCached ,
+    nsol::NeuronMorphologySectionCachedStats ,
+    nsol::DendriteCachedStats ,
+    nsol::AxonCachedStats ,
+    nsol::SomaStats ,
+    nsol::NeuronMorphologyCachedStats ,
+    nsol::Neuron
+  >( blueConfigFilePath , target );
+
+  m_blueConfigFilePath = blueConfigFilePath;
+
+  emit progress( QString( ) , 100 );
+}
+
+void OpenGLWidget::loadMorphologies(const std::vector<unsigned int> &circuit)
+{
+  brain::Circuit brainCircuit(*_dataset->blueConfig());
+  brion::GIDSet gidSetBrain(circuit.cbegin(), circuit.cend());
+
+  // Load brain synapses with only attributes to avoid crash.
+  const brain::Synapses &brainSynapses = brainCircuit.getAfferentSynapses(
+      gidSetBrain, brain::SynapsePrefetch::attributes);
+
+  
+  const std::string &morphologySource = _dataset->blueConfig()->getMorphologySource().getPath();
+
+  const auto morphologyLabels = brainCircuit.getMorphologyNames(gidSetBrain);
+
+  nsol::BrionReader brionReader;
+  int i = 0;
+  for (unsigned int id : circuit)
+  {
+    std::string morphologyLabel = morphologyLabels[i];
+    ++i;
+    _dataset->_loadMorphology(id, morphologySource, morphologyLabel, brionReader);
   }
 }
 
@@ -491,7 +541,6 @@ void OpenGLWidget::updatePathsModel(
   }
   else
   {
-
     // TODO sizepaths
     const float pointSize =
       _particleManager.getPathModel( )->getParticlePreSize( ) *

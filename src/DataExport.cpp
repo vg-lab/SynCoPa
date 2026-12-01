@@ -389,7 +389,6 @@ QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset) {
     }
     extraIdsCount += minColumnId;
 
-
     for (auto& column: columns) {
         QJsonObject jsonColumn;
         QJsonArray columnChildren;
@@ -399,7 +398,6 @@ QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset) {
             QJsonArray miniColumnChildren;
 
             std::unordered_map<uint32_t, std::vector<uint32_t>> gidsPerLayer;
-
 
             for (const auto& neuron: miniColumn->neurons()) {
                 gidsPerLayer[static_cast<uint32_t>(neuron->layer())].push_back(neuron->gid());
@@ -479,7 +477,7 @@ QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset) {
             "mode": "directed"
         },
         "hierarchy": {
-            "insert": false,
+        "insert": false,
         "edit": false
         }
     }

@@ -90,6 +90,57 @@ void SynCoPaWebAPI::pathsModeSelection(const QJsonObject &object)
   _window->managePathsSelectionEvent(rawPre.toInt(), selection);
 }
 
+
+Q_INVOKABLE void SynCoPaWebAPI::sceneDefinition(const QJsonObject &object)
+{
+  // Same scene definition as DataExport.cpp one. 
+  std::vector<unsigned int> selectionIds;
+
+  QJsonValue hierarchy = object["hierarchy"];
+  // QJsonValue connections = object["connections"];
+  // QJsonValue domain = object["domain"];
+  QJsonValue columns = hierarchy["children"];
+  if(!columns.isArray())
+  {
+    // invalid, must be array of columns
+    return;
+  }
+
+  for(const auto &column: columns.toArray())
+  {
+    const auto &minicolumns = column["children"];
+    if(!minicolumns.isArray())
+    {
+      // invalid, must be array of minicolums
+      for(const auto &minicolumn: minicolumns["children"])
+      {
+        if(!minicolumn.isArray())
+        {
+          // invalid, must be array of neurons
+          return;
+        }
+      }
+
+      const auto &layer = minicolumn["children"].toArray();
+      if(!layer.isArray())
+      {
+        // invalid, must be array of neurons
+        return;
+      }
+
+      for(const auto &neuron: layer.toArray())
+      {
+        selectionIds.push_back(neuron["id"].toInt());
+      }
+    }
+  }
+
+  if (!selectionIds.empty())
+  {
+    _window->manageLoadDataSetEvent(selectionIds);
+  }
+}
+
 void SynCoPaWebAPI::neuronCluster(const QJsonObject &object)
 {
   // {"type": "cluster", "data": {
@@ -282,4 +333,7 @@ void SynCoPaWebAPI::registerListener(SynCoPaWebSocket *socket)
 
   socket->addListener("path_selection", this, [this](const QJsonObject &obj)
                      { pathsModeSelection(obj); });
+
+  socket->addListener("scene", this, [this](const QJsonObject &obj)
+                     { sceneDefinition(obj); });
 }

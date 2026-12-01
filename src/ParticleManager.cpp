@@ -245,6 +245,11 @@ namespace syncopa
   void ParticleManager::setMappedSynapses( const tsynapseVec& synapses ,
                                            const tFloatVec& lifeValues )
   {
+    // TODO: fix
+    // TODO: filter paths of selected synapses
+    if(synapses.size() != lifeValues.size())
+      return;
+
     std::vector< SynapseParticle > particles;
 
     float minLimit = std::numeric_limits< float >::min( );
