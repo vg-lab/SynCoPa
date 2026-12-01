@@ -1742,42 +1742,10 @@ void MainWindow::onSendSelectionClicked()
     ++synapsesWeight[pre][post];
   }
 
-
-    // QJsonArray synapses;
-    // for (const auto& [pre, post] : domainManager->getFilteredSynapseNeuronPairs()) {
-    //     QJsonObject synapse;
-    //     synapse["presynaptic_gid"] = pre;
-    //     synapse["postsynaptic_gid"] = post;
-    //     synapses.append(synapse);
-    // }  
-
-    // QJsonObject root;
-    // root["type"] = "synapse_list";
-    // root["data"] = synapses;  // top-level array, not nested in a "selection" key
-    
-    // _web_api.sendSynapseList(root);    
-
-  QJsonArray synapses;
-  for(const auto &[pre, postMap]: synapsesWeight)
-  {
-    for(const auto &[post, weight]: postMap)
-    {
-      QJsonObject synapse;
-      synapse["presynaptic_gid"] = QJsonValue(static_cast<int>(pre));
-      synapse["postsynaptic_gid"] = QJsonValue(static_cast<int>(post));
-      synapse["weight"] = QJsonValue(static_cast<int>(weight));
-
-      synapses.push_back(synapse);
-    }
-  }
-
-  QJsonObject command;
-  command.insert("synapses", synapses);
-
-  QJsonDocument doc(command);
-  //qDebug() << doc.toJson(QJsonDocument::Indented);
-  
-  _web_socket->sendCommand("scene", doc.object());
+  const QJsonObject data = toHanoiJSON(_openGLWidget->dataset(), synapsesWeight);
+  // QJsonDocument doc(data);
+  // qDebug() << doc.toJson(QJsonDocument::Indented);
+  _web_socket->sendCommand("scene", data);
 }
 
 void MainWindow::disableInterface( bool value )

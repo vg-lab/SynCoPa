@@ -367,7 +367,7 @@ void syncopa::toMatrixCSV(const nsol::DataSet* dataset, std::ostream& out,
     }
 }
 
-QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset) {
+QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset, const std::map<uint32_t, std::map<uint32_t, int>> &synapsesWeight) {
     const auto& columns = dataset->columns();
     QJsonObject root;
     QJsonObject hierarchy;
@@ -441,30 +441,55 @@ QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset) {
     root.insert("hierarchy", hierarchy);
 
     // Connectivity
-
-    const auto& synapses = dataset->circuit().synapses();
-
-    std::unordered_map<uint32_t, std::unordered_set<uint32_t>> parsedSynapses;
-
-    for (auto& synapse: synapses) {
-        parsedSynapses[synapse->preSynapticNeuron()]
-                .insert(synapse->postSynapticNeuron());
-    }
-
     QJsonArray connections;
-    for (auto& con: parsedSynapses) {
-        QJsonObject connection;
-        QJsonArray imports;
-        connection.insert("id", static_cast<int>(con.first));
 
-        for (auto& post: con.second) {
-            QJsonObject import;
-            import.insert("size", 1);
-            import.insert("id", static_cast<int>(post));
-            imports.append(import);
+    if (synapsesWeight.empty())
+    {
+        const auto &synapses = dataset->circuit().synapses();
+
+        std::unordered_map<uint32_t, std::unordered_set<uint32_t>> parsedSynapses;
+
+        for (auto &synapse : synapses)
+        {
+            parsedSynapses[synapse->preSynapticNeuron()]
+                .insert(synapse->postSynapticNeuron());
         }
-        connection.insert("imports", imports);
-        connections.append(connection);
+
+        for (auto &con : parsedSynapses)
+        {
+            QJsonObject connection;
+            QJsonArray imports;
+            connection.insert("id", static_cast<int>(con.first));
+
+            for (auto &post : con.second)
+            {
+                QJsonObject import;
+                import.insert("size", 1);
+                import.insert("id", static_cast<int>(post));
+                imports.append(import);
+            }
+            connection.insert("imports", imports);
+            connections.append(connection);
+        }
+    }
+    else
+    {
+        for (auto &c : synapsesWeight)
+        {
+            QJsonObject connection;
+            QJsonArray imports;
+            connection.insert("id", static_cast<int>(c.first));
+
+            for(const auto postConn: c.second)
+            {
+                QJsonObject import;
+                import.insert("id", static_cast<int>(postConn.first));
+                import.insert("size", static_cast<int>(postConn.second));
+                imports.append(import);
+            }
+            connection.insert("imports", imports);
+            connections.append(connection);
+        }
     }
     root.insert("connections", connections);
 

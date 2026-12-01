@@ -168,7 +168,12 @@ namespace syncopa
   void toMatrixCSV( const nsol::DataSet* dataset , std::ostream& out ,
                     const char columnSeparator = ';' , const char rowSeparator = '\n' );
 
- QJsonObject toHanoiJSON( const nsol::DataSet* dataset );
+
+  /** \brief Builds a JSON with the scene definition.
+   * \param[in] dataset nsol dataset pointer. 
+   * \param[in] synapsesWeight synapses weight maps [pre][post] = weight
+   */
+  QJsonObject toHanoiJSON( const nsol::DataSet* dataset, const std::map<uint32_t, std::map<uint32_t, int>> &synapsesWeight = std::map<uint32_t, std::map<uint32_t, int>>());
 
 }
 
