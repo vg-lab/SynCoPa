@@ -193,8 +193,6 @@ void OpenGLWidget::loadShallowBlueConfig(const std::string &blueConfigFilePath,
 
   m_blueConfigFilePath = blueConfigFilePath;
 
-  _domainManager->dataset( _dataset );
-
   emit progress( QString( ) , 100 );
 }
 
@@ -221,7 +219,7 @@ void OpenGLWidget::loadMorphologies(const std::vector<unsigned int> &circuit)
     _dataset->_loadMorphology(id, morphologySource, morphologyLabel, brionReader);
   }
 
-  _domainManager->dataset(_dataset);
+  _domainManager->dataset(_dataset, gidSetBrain);
 }
 
 void OpenGLWidget::loadBlueConfig( const std::string& blueConfigFilePath ,

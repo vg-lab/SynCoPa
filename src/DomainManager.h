@@ -32,7 +32,7 @@ namespace syncopa
 
     ~DomainManager( );
 
-    void dataset( nsol::DataSet* dataset_ );
+    void dataset( nsol::DataSet* dataset_ , const brion::GIDSet& gids = brion::GIDSet());
 
     void loadSynapses( unsigned int presynapticGID ,
                        const gidUSet& postsynapticGIDs );

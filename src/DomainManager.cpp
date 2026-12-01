@@ -15,11 +15,11 @@ namespace syncopa
   {
   }
 
-  void DomainManager::dataset(nsol::DataSet *dataset_)
+  void DomainManager::dataset(nsol::DataSet *dataset_, const brion::GIDSet& gids)
   {
     _dataset = dataset_;
 
-    _loadSynapseInfo();
+    _loadSynapseInfo(gids);
   }
 
   void DomainManager::_loadSynapseInfo( const brion::GIDSet& gids )

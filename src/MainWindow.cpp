@@ -1656,9 +1656,10 @@ void MainWindow::onConnectionButtonTriggered( bool value )
       _web_socket = std::make_shared< SynCoPaWebSocket >( port, this );
       _web_api.registerListener(_web_socket.get());
 
-      _web_socket->addConnectionListener(this, [this](QWebSocket*) {
-          syncScene();
-      });
+      // TODO: default version -> send syncopa scene to hanoi
+      // _web_socket->addConnectionListener(this, [this](QWebSocket*) {
+      //     syncScene();
+      // });
 
       connect( this , &QObject::destroyed , [ this ]( )
       {
@@ -1741,6 +1742,7 @@ void MainWindow::onSendSelectionClicked()
     ++synapsesWeight[pre][post];
   }
 
+
     // QJsonArray synapses;
     // for (const auto& [pre, post] : domainManager->getFilteredSynapseNeuronPairs()) {
     //     QJsonObject synapse;
@@ -1775,7 +1777,7 @@ void MainWindow::onSendSelectionClicked()
   QJsonDocument doc(command);
   //qDebug() << doc.toJson(QJsonDocument::Indented);
   
-  _web_socket->sendCommand("synapse_selection", doc.object());
+  _web_socket->sendCommand("scene", doc.object());
 }
 
 void MainWindow::disableInterface( bool value )
@@ -1936,6 +1938,7 @@ void MainWindow::manageLoadDataSetEvent(const std::vector<unsigned int> &circuit
 {
   std::vector<unsigned int> filteredNeurons;
   const auto dataSet = _openGLWidget->dataset( );
+  // TODO count first to get a warning for neurons size.
 
   if(!dataSet) return;
   std::cout << "Missing ids: ";

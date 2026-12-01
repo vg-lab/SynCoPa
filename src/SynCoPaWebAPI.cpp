@@ -93,62 +93,32 @@ Q_INVOKABLE void SynCoPaWebAPI::sceneDefinition(const QJsonObject &object)
   // Same scene definition as DataExport.cpp one.
   std::vector<unsigned int> selectionIds;
 
-  QJsonValue hierarchy = object["hierarchy"];
-  // QJsonValue connections = object["connections"];
-  // QJsonValue domain = object["domain"];
-  if (!hierarchy.isObject())
-  {
+  const auto idsList = object["ids"];
 
-    std::cout << "hierarchy is not an object" << std::endl;
+  if(!idsList.isArray())
+  {
+    std::cout << "sceneDefinition: object is not array" << std::endl;
     return;
   }
 
-  QJsonValue columns = hierarchy.toObject()["children"];
-  if (!columns.isObject() || columns.isArray())
+  for(const auto &item: idsList.toArray())
   {
-    // invalid, must be array of columns
-    return;
+    selectionIds.push_back(item.toInt());
   }
 
-  for (const auto &column : columns.toArray())
+  std::cout << "hanoi scene ids: ";
+  for(const auto &id: selectionIds)
   {
-    if (!column.isObject())
-    {
-      std::cout << "Column is not an object" << std::endl;
-      continue;
-    }
-
-    const auto &minicolumns = column.toObject()["children"];
-    if (minicolumns.isArray())
-    {
-      // invalid, must be array of minicolums
-      for (const auto &minicolumn : minicolumns.toArray())
-      {
-        if (!minicolumn.isArray())
-        {
-          // invalid, must be array of neurons
-          return;
-        }
-
-        const auto &layer = minicolumn.toObject()["children"];
-        if (!layer.isArray())
-        {
-          // invalid, must be array of neurons
-          return;
-        }
-
-        for (const auto &neuron : layer.toArray())
-        {
-          selectionIds.push_back(neuron.toObject()["id"].toInt());
-        }
-      }
-    }
+    std::cout << id << " ";
   }
+  std::cout << std::endl;
 
   if (!selectionIds.empty())
   {
     _window->manageLoadDataSetEvent(selectionIds);
   }
+
+  return;
 }
 
 void SynCoPaWebAPI::neuronCluster(const QJsonObject &object)

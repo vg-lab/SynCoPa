@@ -11,6 +11,8 @@
 #include <sys/socket.h>
 #include <QFile>
 
+#include <iostream>
+
 SynCoPaWebSocket::SynCoPaWebSocket(uint16_t port, QObject *parent)
     : _server(new QWebSocketServer("SynCoPa", QWebSocketServer::NonSecureMode, parent))
 {
@@ -137,6 +139,7 @@ void SynCoPaWebSocket::onClose()
 
 void SynCoPaWebSocket::onReceiveText(QString message)
 {
+    std::cout << "MSG " << message.toStdString() << std::endl;
     QJsonDocument json = QJsonDocument::fromJson(message.toUtf8());
     if (!json.isObject())
         return;
@@ -146,6 +149,9 @@ void SynCoPaWebSocket::onReceiveText(QString message)
     QJsonValue type = root.value("type");
     if (!type.isString())
         return;
+
+    std::cout << "handler " << type.toString().toStdString() << std::endl;
+
     auto it = _listeners.find(type.toString());
     if (it == _listeners.end())
         return;
