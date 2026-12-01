@@ -9,9 +9,7 @@
 #include "NeuronCluster.h"
 
 SynCoPaWebAPI::SynCoPaWebAPI(MainWindow *window, QObject *parent)
-: QObject(parent)
-, _window(window)
-, _synchronized(false)
+    : QObject(parent), _window(window), _synchronized(false)
 {
 }
 
@@ -90,47 +88,59 @@ void SynCoPaWebAPI::pathsModeSelection(const QJsonObject &object)
   _window->managePathsSelectionEvent(rawPre.toInt(), selection);
 }
 
-
 Q_INVOKABLE void SynCoPaWebAPI::sceneDefinition(const QJsonObject &object)
 {
-  // Same scene definition as DataExport.cpp one. 
+  // Same scene definition as DataExport.cpp one.
   std::vector<unsigned int> selectionIds;
 
   QJsonValue hierarchy = object["hierarchy"];
   // QJsonValue connections = object["connections"];
   // QJsonValue domain = object["domain"];
-  QJsonValue columns = hierarchy["children"];
-  if(!columns.isArray())
+  if (!hierarchy.isObject())
+  {
+
+    std::cout << "hierarchy is not an object" << std::endl;
+    return;
+  }
+
+  QJsonValue columns = hierarchy.toObject()["children"];
+  if (!columns.isObject() || columns.isArray())
   {
     // invalid, must be array of columns
     return;
   }
 
-  for(const auto &column: columns.toArray())
+  for (const auto &column : columns.toArray())
   {
-    const auto &minicolumns = column["children"];
-    if(!minicolumns.isArray())
+    if (!column.isObject())
+    {
+      std::cout << "Column is not an object" << std::endl;
+      continue;
+    }
+
+    const auto &minicolumns = column.toObject()["children"];
+    if (minicolumns.isArray())
     {
       // invalid, must be array of minicolums
-      for(const auto &minicolumn: minicolumns["children"])
+      for (const auto &minicolumn : minicolumns.toArray())
       {
-        if(!minicolumn.isArray())
+        if (!minicolumn.isArray())
         {
           // invalid, must be array of neurons
           return;
         }
-      }
 
-      const auto &layer = minicolumn["children"].toArray();
-      if(!layer.isArray())
-      {
-        // invalid, must be array of neurons
-        return;
-      }
+        const auto &layer = minicolumn.toObject()["children"];
+        if (!layer.isArray())
+        {
+          // invalid, must be array of neurons
+          return;
+        }
 
-      for(const auto &neuron: layer.toArray())
-      {
-        selectionIds.push_back(neuron["id"].toInt());
+        for (const auto &neuron : layer.toArray())
+        {
+          selectionIds.push_back(neuron.toObject()["id"].toInt());
+        }
       }
     }
   }
@@ -326,14 +336,14 @@ void SynCoPaWebAPI::callPathsModeSelectionEvent(const QJsonArray &pre,
 void SynCoPaWebAPI::registerListener(SynCoPaWebSocket *socket)
 {
   socket->addListener("cluster", this, [this](const QJsonObject &obj)
-                     { neuronCluster(obj); });
+                      { neuronCluster(obj); });
 
   socket->addListener("synapse_selection", this, [this](const QJsonObject &obj)
-                     { selection(obj); });
+                      { selection(obj); });
 
   socket->addListener("path_selection", this, [this](const QJsonObject &obj)
-                     { pathsModeSelection(obj); });
+                      { pathsModeSelection(obj); });
 
   socket->addListener("scene", this, [this](const QJsonObject &obj)
-                     { sceneDefinition(obj); });
+                      { sceneDefinition(obj); });
 }

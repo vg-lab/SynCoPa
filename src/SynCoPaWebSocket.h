@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <QWebSocket>
 #include <QWebSocketServer>
+#include <functional>
 #include <map>
 
 class SynCoPaWebSocket : public QObject {

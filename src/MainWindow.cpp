@@ -1949,6 +1949,8 @@ void MainWindow::manageLoadDataSetEvent(const std::vector<unsigned int> &circuit
     std::cout << (filteredNeurons.empty() ? "None":"") << std::endl;
   }
 
+
+  // Load morphologies of the given dataset
   _openGLWidget->loadMorphologies(filteredNeurons);
 
   manageSelectionEvent(circuit);

@@ -80,7 +80,7 @@ namespace syncopa
 
     void _filterSynapses( void );
 
-    void _loadSynapseInfo( void );
+    void _loadSynapseInfo( const brion::GIDSet& gids = brion::GIDSet() );
 
     tsynapseVec _loadSynapses(
       const gidUSet& gids ,

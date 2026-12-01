@@ -22,18 +22,23 @@ namespace syncopa
     _loadSynapseInfo();
   }
 
-  void DomainManager::_loadSynapseInfo(void)
+  void DomainManager::_loadSynapseInfo( const brion::GIDSet& gids )
   {
     if (_dataset)
     {
       const auto blueConfig = _dataset->blueConfig();
 
       const brain::Circuit brainCircuit(*blueConfig);
-      const brion::GIDSet gidSetBrain = brainCircuit.getGIDs(
-          _dataset->blueConfigTarget());
+
+      brion::GIDSet neuronGIDs = gids;
+
+      if( neuronGIDs.empty())
+      {
+        neuronGIDs = brainCircuit.getGIDs(_dataset->blueConfigTarget());
+      }
 
       const brain::Synapses &brainSynapses =
-          brainCircuit.getAfferentSynapses(gidSetBrain,
+          brainCircuit.getAfferentSynapses(neuronGIDs,
                                            brain::SynapsePrefetch::attributes);
 
       const auto synapses = _dataset->circuit().synapses();
