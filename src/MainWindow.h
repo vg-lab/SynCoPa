@@ -53,8 +53,8 @@ class MainWindow;
  * \brief Loads the data into the application using a thread.
  *
  */
-class LoadingThread
-        : public QThread {
+class LoadingThread: public QThread 
+{
     Q_OBJECT
 
 public:
@@ -63,11 +63,16 @@ public:
      * \param[in] target Blueconfig target.
      * \param[in] mainW Application main window.
      */
-    explicit LoadingThread(const std::string& blueconfig,
+    LoadingThread(const std::string& blueconfig,
                            const std::string& target, MainWindow* mainW)
         : m_blueconfig{blueconfig}
           , m_target{target}
           , m_parent{mainW} {}
+
+    LoadingThread(const std::string &blueconfig, const std::vector<uint32_t> ids, MainWindow* mainW)
+    : m_blueconfig{blueconfig}
+    , m_target{"Mosaic"}
+    , m_parent{mainW} {}
 
     virtual ~LoadingThread() {}
 
@@ -81,11 +86,12 @@ signals:
 protected:
     virtual void run();
 
-private:
+protected:
     const std::string m_blueconfig; /** blueconfig file path.              */
     const std::string m_target; /** blueconfig target.                 */
     MainWindow* m_parent; /** parent application main window.    */
     std::string m_errors; /** error message or empty if success. */
+    std::vector<uint32_t> m_ids; /** neurons to load. */
 };
 
 class LoadingDialog
@@ -167,7 +173,7 @@ public:
 
     const std::shared_ptr<SynCoPaWebSocket>& getWebSocket() const;
 
-    void loadHollowBlueConfig(const std::string &blueConfig);
+    void loadHollowBlueConfig(const std::string &blueConfig, const std::vector<uint32_t> ids);
 
 protected slots:
     void openBlueConfigThroughDialog(void);

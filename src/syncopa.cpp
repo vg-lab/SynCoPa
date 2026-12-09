@@ -131,10 +131,10 @@ int main( int argc, char** argv )
 
   mainWindow.init( );
 
-  if(loadMosaicBC && !blueConfig.empty())
-  {
-    mainWindow.loadHollowBlueConfig(blueConfig);
-  }
+  // if(loadMosaicBC && !blueConfig.empty())
+  // {
+  //   mainWindow.loadHollowBlueConfig(blueConfig);
+  // }
 
   if( !blueConfig.empty( ) && !target.empty( ))
     mainWindow.loadData( blueConfig, target );

@@ -494,7 +494,6 @@ QJsonObject syncopa::toHanoiJSON(const nsol::DataSet* dataset, const std::map<ui
     root.insert("connections", connections);
 
     // Domain
-
     QString string = R"(
     {
         "name": "SynCoPa",

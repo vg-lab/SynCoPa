@@ -63,10 +63,8 @@ public:
   void loadBlueConfig( const std::string& blueConfigFilePath ,
                        const std::string& target );
 
-  void loadShallowBlueConfig(const std::string& blueConfigFilePath ,
-                             const std::string& target);
-
-  void loadMorphologies(const std::vector<unsigned int> &circuit);
+  void loadShallowBlueConfig(const std::string &blueConfigFilePath,
+                                         const std::string &target, std::vector<uint32_t> circuit);
 
   /** \brief Performs data processing after a successful data loading.
    *

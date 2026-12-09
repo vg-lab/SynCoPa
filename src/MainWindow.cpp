@@ -159,9 +159,40 @@ MainWindow::~MainWindow( void )
   delete _ui;
 }
 
-void MainWindow::loadHollowBlueConfig(const std::string &blueConfig)
+void MainWindow::loadHollowBlueConfig(const std::string &blueConfig, const std::vector<uint32_t> ids)
 {
-  _openGLWidget->loadShallowBlueConfig(blueConfig, "Mosaic");
+  if ( m_thread )
+  {
+    QMessageBox msgBox{ this };
+    msgBox.setWindowTitle( tr( "Data loading" ));
+    msgBox.setIcon( QMessageBox::Icon::Information );
+    msgBox.setText(
+      tr( "A dataset is already loading. Cannot load: %1, target %2" )
+        .arg( QString::fromStdString( blueConfig ).arg("Mosaic")));
+    msgBox.exec( );
+  }
+
+  disableInterface( true );
+  _ui->statusbar->showMessage(
+    tr( "Loading %1" ).arg( QString::fromStdString( blueConfig )));
+
+  m_thread = std::make_shared< LoadingThread >( blueConfig , ids , this );
+  auto dialog = new LoadingDialog{ this };
+
+  connect( m_thread.get( ) , SIGNAL( finished( )) ,
+           this , SLOT( onDataLoaded( )) , Qt::QueuedConnection );
+  connect( m_thread.get( ) , SIGNAL( destroyed( QObject * )) ,
+           dialog , SLOT( closeDialog( )) );
+  connect( m_thread.get( ) ,
+           SIGNAL( progress(
+                     const QString & , const unsigned int)) ,
+           dialog , SLOT( progress(
+                            const QString & , const unsigned int)) );
+
+  dialog->show( );
+  _openGLWidget->doneCurrent( );
+
+  m_thread->start( );  
 }
 
 void MainWindow::init( )
@@ -1782,7 +1813,10 @@ void LoadingThread::run( )
                this , SIGNAL( progress(
                                 const QString & , const unsigned int)) );
 
-      m_parent->_openGLWidget->loadBlueConfig( m_blueconfig , m_target );
+      if (!m_ids.empty())
+        m_parent->_openGLWidget->loadShallowBlueConfig(m_blueconfig, "Mosaic", m_ids);
+      else
+        m_parent->_openGLWidget->loadBlueConfig(m_blueconfig, m_target);
     }
   }
   catch ( const std::exception& e )
@@ -1804,7 +1838,7 @@ void LoadingThread::run( )
 LoadingDialog::LoadingDialog( QWidget* p )
   : QDialog( p , Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint )
 {
-  setWindowIcon( QIcon{ ":/neurotessmessh.png" } );
+  setWindowIcon( QIcon{ ":/syncopa.png" } );
 
   auto layout = new QVBoxLayout( );
   m_progress = new QProgressBar( this );
@@ -1904,25 +1938,8 @@ void MainWindow::manageSynapsesSelectionEvent(
 
 void MainWindow::manageLoadDataSetEvent(const std::vector<unsigned int> &circuit)
 {
-  std::vector<unsigned int> filteredNeurons;
-  const auto dataSet = _openGLWidget->dataset( );
-  // TODO count first to get a warning for neurons size.
-
-  if(!dataSet) return;
-  std::cout << "Missing ids: ";
-  for(const auto &id: circuit)
-  {
-    if(dataSet->neurons().find(id) == dataSet->neurons().cend()) 
-    {
-      filteredNeurons.emplace_back(id);
-      std::cout << id << " ";
-    }
-    std::cout << (filteredNeurons.empty() ? "None":"") << std::endl;
-  }
-
-
   // Load morphologies of the given dataset
-  _openGLWidget->loadMorphologies(filteredNeurons);
+  loadHollowBlueConfig("/home/felix/Desarrollo/Code/SynCoPa/data/build/vizCa2p0_1x7/BlueConfig", circuit);
 
   manageSelectionEvent(circuit);
 }

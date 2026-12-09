@@ -7,6 +7,7 @@
 #include "SynCoPaWebAPI.h"
 #include "MainWindow.h"
 #include "NeuronCluster.h"
+#include <iostream>
 
 SynCoPaWebAPI::SynCoPaWebAPI(MainWindow *window, QObject *parent)
     : QObject(parent), _window(window), _synchronized(false)

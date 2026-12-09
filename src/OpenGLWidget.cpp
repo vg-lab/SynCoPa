@@ -174,7 +174,7 @@ void ExpandBoundingBox( glm::vec3& minBounds ,
 }
 
 void OpenGLWidget::loadShallowBlueConfig(const std::string &blueConfigFilePath,
-                                         const std::string &target)
+                                         const std::string &target, std::vector<uint32_t> circuit)
 {
   delete _dataset;
 
@@ -194,10 +194,22 @@ void OpenGLWidget::loadShallowBlueConfig(const std::string &blueConfigFilePath,
   m_blueConfigFilePath = blueConfigFilePath;
 
   emit progress( QString( ) , 100 );
-}
 
-void OpenGLWidget::loadMorphologies(const std::vector<unsigned int> &circuit)
-{
+  std::vector<unsigned int> filteredNeurons;
+  // TODO count first to get a warning for neurons size.
+
+  if(!_dataset) return;
+  std::cout << "Missing ids: ";
+  for(const auto &id: circuit)
+  {
+    if(_dataset->neurons().find(id) == _dataset->neurons().cend()) 
+    {
+      filteredNeurons.emplace_back(id);
+      std::cout << id << " ";
+    }
+    std::cout << (filteredNeurons.empty() ? "None":"") << std::endl;
+  }  
+
   brain::Circuit brainCircuit(*_dataset->blueConfig());
   brion::GIDSet gidSetBrain(circuit.cbegin(), circuit.cend());
 
