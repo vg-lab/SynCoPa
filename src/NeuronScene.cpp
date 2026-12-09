@@ -57,6 +57,7 @@ namespace syncopa
     for ( const auto& neuronIt: _dataset->neurons( ))
     {
       const auto morphology = neuronIt.second->morphology( );
+      if(!morphology) continue;
       const auto morphoIt = morphologies.find( morphology );
       if ( morphoIt == morphologies.end( ))
       {

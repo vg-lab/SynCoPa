@@ -107,13 +107,6 @@ Q_INVOKABLE void SynCoPaWebAPI::sceneDefinition(const QJsonObject &object)
     selectionIds.push_back(item.toInt());
   }
 
-  std::cout << "hanoi scene ids: ";
-  for(const auto &id: selectionIds)
-  {
-    std::cout << id << " ";
-  }
-  std::cout << std::endl;
-
   if (!selectionIds.empty())
   {
     _window->manageLoadDataSetEvent(selectionIds);

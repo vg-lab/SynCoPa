@@ -22,7 +22,7 @@ namespace syncopa
     _loadSynapseInfo(gids);
   }
 
-  void DomainManager::_loadSynapseInfo( const brion::GIDSet& gids )
+  void DomainManager::_loadSynapseInfo(const brion::GIDSet& gids)
   {
     if (_dataset)
     {
@@ -32,18 +32,19 @@ namespace syncopa
 
       brion::GIDSet neuronGIDs = gids;
 
-      if( neuronGIDs.empty())
+      if(neuronGIDs.empty())
       {
         neuronGIDs = brainCircuit.getGIDs(_dataset->blueConfigTarget());
       }
 
       const brain::Synapses &brainSynapses =
-          brainCircuit.getAfferentSynapses(neuronGIDs,
-                                           brain::SynapsePrefetch::attributes);
+          brainCircuit.getAfferentSynapses(neuronGIDs, brain::SynapsePrefetch::attributes);
 
       const auto synapses = _dataset->circuit().synapses();
+      std::cout << "syn size " << synapses.size() << " brain:syn size " << brainSynapses.size() << std::endl;
       for (unsigned int i = 0; i < synapses.size(); ++i)
       {
+        // filter synapses here.
         const auto synapse = dynamic_cast<nsolMSynapse_ptr>(synapses[i]);
         const auto brainSynapse = brainSynapses[synapse->gid() - 1];
 

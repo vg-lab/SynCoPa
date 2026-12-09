@@ -72,7 +72,8 @@ public:
     LoadingThread(const std::string &blueconfig, const std::vector<uint32_t> ids, MainWindow* mainW)
     : m_blueconfig{blueconfig}
     , m_target{"Mosaic"}
-    , m_parent{mainW} {}
+    , m_parent{mainW}
+    , m_ids{ids} {}
 
     virtual ~LoadingThread() {}
 

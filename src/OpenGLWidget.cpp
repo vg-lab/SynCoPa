@@ -28,6 +28,7 @@
 #include "particlelab/ParticleLabShaders.h"
 
 #include "MainWindow.h"
+#include "types.h"
 
 #include <brain/brain.h>
 #include <brion/brion.h>
@@ -179,7 +180,6 @@ void OpenGLWidget::loadShallowBlueConfig(const std::string &blueConfigFilePath,
   delete _dataset;
 
   _dataset = new nsol::DataSet( );
-
   emit progress( tr( "Loading data hierarchy" ) , 0 );
   _dataset->loadBlueConfigHierarchy<
     nsol::NodeCached ,
@@ -193,45 +193,66 @@ void OpenGLWidget::loadShallowBlueConfig(const std::string &blueConfigFilePath,
 
   m_blueConfigFilePath = blueConfigFilePath;
 
-  emit progress( QString( ) , 100 );
-
   std::vector<unsigned int> filteredNeurons;
+
   // TODO count first to get a warning for neurons size.
+  std::cout << "hanoi scene ids: ";
+  for(const auto &id: circuit)
+  {
+    std::cout << id << " ";
+  }
+  std::cout << std::endl;
 
   if(!_dataset) return;
   std::cout << "Missing ids: ";
+  auto &neuronsMap = _dataset->neurons();
   for(const auto &id: circuit)
   {
-    if(_dataset->neurons().find(id) == _dataset->neurons().cend()) 
+    if(neuronsMap.find(id) == neuronsMap.cend()) 
     {
       filteredNeurons.emplace_back(id);
       std::cout << id << " ";
     }
-    std::cout << (filteredNeurons.empty() ? "None":"") << std::endl;
   }  
+  std::cout << (filteredNeurons.empty() ? "None":"") << std::endl;
 
   brain::Circuit brainCircuit(*_dataset->blueConfig());
   brion::GIDSet gidSetBrain(circuit.cbegin(), circuit.cend());
 
-  // Load brain synapses with only attributes to avoid crash.
-  const brain::Synapses &brainSynapses = brainCircuit.getAfferentSynapses(
-      gidSetBrain, brain::SynapsePrefetch::attributes);
+  // remove all neurons not included in the circuit
+  int maxNeurons = neuronsMap.size();
+  for(auto id = 0; id <= maxNeurons; ++id)
+  {
+    const auto it = neuronsMap.find(id);
+    if(gidSetBrain.count(id) == 0 && it != neuronsMap.end())
+      neuronsMap.erase(it);
+  }
 
-  
-  const std::string &morphologySource = _dataset->blueConfig()->getMorphologySource().getPath();
-
+  const std::string morphologySource = _dataset->blueConfig()->getMorphologySource().getPath();
   const auto morphologyLabels = brainCircuit.getMorphologyNames(gidSetBrain);
+  
+  // this doesn't work
+  // brainCircuit.loadMorphologies(gidSetBrain, brain::Circuit::Coordinates::local);
 
   nsol::BrionReader brionReader;
   int i = 0;
-  for (unsigned int id : circuit)
+  for (auto &id : circuit)
   {
-    std::string morphologyLabel = morphologyLabels[i];
-    ++i;
+    std::string morphologyLabel = morphologyLabels[i++];
     _dataset->_loadMorphology(id, morphologySource, morphologyLabel, brionReader);
   }
 
   _domainManager->dataset(_dataset, gidSetBrain);
+
+  emit progress( tr( "Configuring path finder" ) , 100 );
+  _pathFinder.dataset( _dataset , &_domainManager->synapsesInfo( ));
+
+  _neuronScene = new syncopa::NeuronScene( _dataset );
+
+  connect(_neuronScene, SIGNAL(progress(const QString &, const unsigned int)),
+          this, SIGNAL(progress(const QString &, const unsigned int)));
+
+  _neuronScene->generateMeshes();  
 }
 
 void OpenGLWidget::loadBlueConfig( const std::string& blueConfigFilePath ,

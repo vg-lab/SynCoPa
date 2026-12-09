@@ -111,10 +111,6 @@ int main( int argc, char** argv )
     }
   }
 
-  std::cout << "Loading BlueConfig " << blueConfig
-            << " target " << target
-            << std::endl;
-
   setFormat( );
   // Showing FPS needs update on idle activated
   MainWindow mainWindow( nullptr , fps || updateOnIdle , fps );

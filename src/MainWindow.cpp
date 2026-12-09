@@ -176,7 +176,7 @@ void MainWindow::loadHollowBlueConfig(const std::string &blueConfig, const std::
   _ui->statusbar->showMessage(
     tr( "Loading %1" ).arg( QString::fromStdString( blueConfig )));
 
-  m_thread = std::make_shared< LoadingThread >( blueConfig , ids , this );
+  m_thread = std::make_shared< LoadingThread >( blueConfig, ids, this );
   auto dialog = new LoadingDialog{ this };
 
   connect( m_thread.get( ) , SIGNAL( finished( )) ,
@@ -981,6 +981,7 @@ void MainWindow::loadPresynapticList( void )
   QList< QStandardItem* > items;
   for ( const auto& neuron: nsolData->neurons( ))
   {
+    if(!neuron.second->morphology()) continue;
     auto item = new QStandardItem( );
     item->setData( neuron.first , Qt::DisplayRole );
 
@@ -1940,8 +1941,6 @@ void MainWindow::manageLoadDataSetEvent(const std::vector<unsigned int> &circuit
 {
   // Load morphologies of the given dataset
   loadHollowBlueConfig("/home/felix/Desarrollo/Code/SynCoPa/data/build/vizCa2p0_1x7/BlueConfig", circuit);
-
-  manageSelectionEvent(circuit);
 }
 
 void MainWindow::managePathsSelectionEvent(
