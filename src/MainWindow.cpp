@@ -13,6 +13,7 @@
 #include "ConfigurationDialog.h"
 #include "ScreenShotDialog.h"
 #include "DomainManager.h"
+#include "TargetFileManager.h"
 
 #include <QFileDialog>
 #include <QInputDialog>
@@ -35,7 +36,9 @@
 
 #include <QJsonObject>
 #include <QJsonArray>
-#include <thread>
+
+// C++
+#include <filesystem>
 
 #define INITIAL_EGO_NETWORK_DISTANCES 5
 
@@ -176,10 +179,10 @@ void MainWindow::loadHollowBlueConfig(const std::string &blueConfig, const std::
   _ui->statusbar->showMessage(
     tr( "Loading %1" ).arg( QString::fromStdString( blueConfig )));
 
-  m_thread = std::make_shared< LoadingThread >( blueConfig, ids, this );
+  m_thread = std::make_shared<LoadingThread>( blueConfig, ids, this );
   auto dialog = new LoadingDialog{ this };
 
-  connect( m_thread.get( ) , SIGNAL( finished( )) ,
+  connect( m_thread.get( ) , SIGNAL( finished( )),
            this , SLOT( onDataLoaded( )) , Qt::QueuedConnection );
   connect( m_thread.get( ) , SIGNAL( destroyed( QObject * )) ,
            dialog , SLOT( closeDialog( )) );
@@ -187,15 +190,15 @@ void MainWindow::loadHollowBlueConfig(const std::string &blueConfig, const std::
            SIGNAL( progress(
                      const QString & , const unsigned int)) ,
            dialog , SLOT( progress(
-                            const QString & , const unsigned int)) );
+                            const QString & , const unsigned int)));
 
   dialog->show( );
-  _openGLWidget->doneCurrent( );
+  _openGLWidget->doneCurrent();
 
   m_thread->start( );  
 }
 
-void MainWindow::init( )
+void MainWindow::init()
 {
   _openGLWidget->createParticleSystem( );
 
@@ -211,16 +214,16 @@ void MainWindow::init( )
   _openGLWidget->showFps( _ui->actionShowFPSOnIdleUpdate->isChecked( ));
   _ui->actionSyncScene->setEnabled( false );
 
-  connect( _ui->actionUpdateOnIdle , SIGNAL( triggered( )) ,
+  connect( _ui->actionUpdateOnIdle , SIGNAL( triggered( )),
            _openGLWidget , SLOT( toggleUpdateOnIdle( )) );
 
   connect( _ui->actionBackgroundColor , SIGNAL( triggered( )) ,
            _openGLWidget , SLOT( changeClearColor( )) );
 
   connect( _ui->actionShowFPSOnIdleUpdate , SIGNAL( triggered( )) ,
-           _openGLWidget , SLOT( toggleShowFPS( )) );
+           _openGLWidget , SLOT( toggleShowFPS()) );
 
-  connect( _ui->actionAbout , SIGNAL( triggered( )) ,
+  connect( _ui->actionAbout , SIGNAL( triggered()) ,
            this , SLOT( aboutDialog( )) );
 
   _radioModeSynapses->setChecked( true );
@@ -1938,9 +1941,43 @@ void MainWindow::manageSynapsesSelectionEvent(
 }
 
 void MainWindow::manageLoadDataSetEvent(const std::vector<unsigned int> &circuit)
-{
+{                                   
+  std::filesystem::path blueConfig{"/home/felix/Desarrollo/Code/SynCoPa/data/build/vizCa2p0_1x7/BlueConfig"};
+  std::filesystem::path targetFile{"/home/felix/Desarrollo/Code/SynCoPa/data/vizCa2p0_1x7/user.target"};
+
+  const auto showErrorBox = [this](const std::string &e, const std::filesystem::path &p){
+    QMessageBox msgBox{ this };
+    msgBox.setWindowTitle( tr( "Data loading" ));
+    msgBox.setIcon( QMessageBox::Icon::Critical );
+    msgBox.setText( tr( "A dataset is already loading. Cannot load: %1, error: %2" )
+        .arg( QString::fromStdString(p.string()).arg(QString::fromStdString(e))));
+    msgBox.exec( );
+  };
+
   // Load morphologies of the given dataset
-  loadHollowBlueConfig("/home/felix/Desarrollo/Code/SynCoPa/data/build/vizCa2p0_1x7/BlueConfig", circuit);
+  std::error_code ec; // to avoid throwing exceptions.
+  if(!std::filesystem::exists(blueConfig, ec))
+  {
+    showErrorBox(ec.message(), blueConfig);
+    return;
+  }
+
+  if(!std::filesystem::exists(targetFile, ec))
+  {
+    showErrorBox(ec.message(), targetFile);
+    return;
+  }
+
+  try {
+    GenericTargetManager manager(targetFile);
+    manager.setCellTarget("Hanoi", circuit);
+    manager.save();
+  } catch (const std::exception &ex) {
+    showErrorBox(ex.what(), targetFile);
+    return;
+  }
+
+  loadData(blueConfig, "Hanoi");
 }
 
 void MainWindow::managePathsSelectionEvent(
