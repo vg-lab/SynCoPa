@@ -54,11 +54,11 @@ void SynCoPaWebSocket::sendCommand(const QString &type,
 
     QJsonDocument doc(root);
     QString string(doc.toJson(QJsonDocument::Indented));
-    qDebug() << string;
-    QFile file("/home/felix/Downloads/syncopa.json");
-    file.open(QIODevice::WriteOnly | QIODevice::Text);
-    file.write(string.toLocal8Bit());
-    file.close();
+
+    // QFile file("/home/felix/Downloads/syncopa.json");
+    // file.open(QIODevice::WriteOnly | QIODevice::Text);
+    // file.write(string.toLocal8Bit());
+    // file.close();
 
     sendMessage(string);
 }

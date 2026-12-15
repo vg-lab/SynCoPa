@@ -173,9 +173,13 @@ void PaletteColorWidget::reset()
 {
   _checkInvertPalette->setChecked(false);
   _checkFilterActive->setChecked(false);
+
+  _rangeFilterSlider->blockSignals(true);
   _rangeFilterSlider->setValues( MIN_SLIDER, MAX_SLIDER );
   _rangeFilterSlider->setPositions( MIN_SLIDER, MAX_SLIDER );
   _rangeFilterSlider->setEnabled( false );
+  _rangeFilterSlider->blockSignals(false);
+  
   paletteTypeChanged(0);
 }
 

@@ -1760,27 +1760,60 @@ void MainWindow::onScreenshotClicked()
 
 void MainWindow::onSendSelectionClicked()
 {
-  // TODO: look at postsynapticNeuronClicked() and presynapticNeuronClicked()
-  // for previous work. we don't need that now but in the future we'll need to unify 
-  // it. For now... KISS.
-  auto domainManager = _openGLWidget->getDomainManager();
+  //const auto &synapses = _openGLWidget->getDomainManager()->getFilteredSynapseNeuronPairs();
+  const auto &synapses = _openGLWidget->getDomainManager()->getSynapses();
 
   std::map<uint32_t, std::map<uint32_t, int>> synapsesWeight;
-  for(const auto &[pre, post]: domainManager->getFilteredSynapseNeuronPairs())
+  std::set<uint32_t> neuronIds;
+  for(const auto &[id, _]: _openGLWidget->dataset()->neurons())
   {
-    if(synapsesWeight.count(pre) == 0)
-      synapsesWeight.insert({pre, std::map<uint32_t, int>()});
-
-    if(synapsesWeight[pre].count(post) == 0)
-      synapsesWeight[pre].insert({post, 0});
-
-    ++synapsesWeight[pre][post];
+    neuronIds.insert(id);
   }
 
-  const QJsonObject data = toHanoiJSON(_openGLWidget->dataset(), synapsesWeight);
-  // QJsonDocument doc(data);
+  for(auto &syn: synapses)
+  {
+    const auto pre = syn->preSynapticNeuron();
+    const auto post = syn->postSynapticNeuron();
+     if(synapsesWeight.count(pre) == 0)
+       synapsesWeight.insert({pre, std::map<uint32_t, int>()});
+
+     if(synapsesWeight[pre].count(post) == 0)
+       synapsesWeight[pre].insert({post, 0});
+
+     ++synapsesWeight[pre][post];
+
+     neuronIds.erase(pre);
+     neuronIds.erase(post);
+  }
+
+  // for(const auto &[pre, post]: synapses)
+  // {
+  //   if(synapsesWeight.count(pre) == 0)
+  //     synapsesWeight.insert({pre, std::map<uint32_t, int>()});
+
+  //   if(synapsesWeight[pre].count(post) == 0)
+  //     synapsesWeight[pre].insert({post, 0});
+
+  //   ++synapsesWeight[pre][post];
+
+  //   neuronIds.erase(pre);
+  //   neuronIds.erase(post);
+  // }
+
+  QJsonObject message;
+  message.insert("dataset", toHanoiJSON(_openGLWidget->dataset(), synapsesWeight));
+  QJsonArray idsArray;
+  for(const int &n: neuronIds)
+  {
+    idsArray.append(n);
+  }
+  message.insert("operation", "hide");
+  message.insert("selection", idsArray);
+
+  // QJsonDocument doc(message);
   // qDebug() << doc.toJson(QJsonDocument::Indented);
-  _web_socket->sendCommand("scene", data);
+
+  _web_socket->sendCommand("node_selection", message);
 }
 
 void MainWindow::disableInterface( bool value )
@@ -1862,14 +1895,11 @@ LoadingDialog::progress( const QString& message , const unsigned int value )
   // NOTE: adjusted to the number of loading steps.
   constexpr float STEP_WEIGHT = 50.00f;
 
-  static float steps = 0;
-  static unsigned int lastValue = 0;
-
-  if ( lastValue > value ) ++steps;
-  lastValue = value;
+  if ( m_lastValue > value ) ++m_steps;
+  m_lastValue = value;
 
   const int progressValue = std::nearbyint(
-    ( steps + static_cast<float>(value) / 100 ) * STEP_WEIGHT );
+    ( m_steps + static_cast<float>(value) / 100 ) * STEP_WEIGHT );
 
   m_progress->setValue( progressValue );
   if ( !message.isEmpty( ))

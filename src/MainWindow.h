@@ -127,6 +127,9 @@ public slots:
 
 private:
     QProgressBar* m_progress; /** progress bar. */
+    float m_steps = 0;
+    unsigned int m_lastValue = 0;
+
 };
 
 class MainWindow
